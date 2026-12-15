@@ -15,12 +15,14 @@ public class ReservationService {
     private final NotificationService notificationService;
     private int prochainNumero = 1;
 
+    /** Construit un objet ReservationService. */
     public ReservationService(DisponibiliteService disponibiliteService,
                               NotificationService notificationService) {
         this.disponibiliteService = disponibiliteService;
         this.notificationService = notificationService;
     }
 
+    /** Réserve la chambre si elle est disponible. */
     public Reservation reserver(Chambre chambre, Demande demande, String idClient) {
         if (idClient == null || idClient.isBlank()) {
             throw new IllegalArgumentException("Le client générique est obligatoire.");
@@ -38,6 +40,7 @@ public class ReservationService {
         return reservation;
     }
 
+    /** Retourne la réservation si l’acteur y a accès. */
     public Reservation consulter(String idReservation, String idActeur,
                                  boolean reception) {
         Reservation reservation = trouver(idReservation);
@@ -50,6 +53,7 @@ public class ReservationService {
         return reservation;
     }
 
+    /** Annule la réservation si l’acteur y a droit. */
     public boolean annuler(String idReservation, String idActeur, boolean reception) {
         Reservation reservation = trouver(idReservation);
         if (reservation == null) {
@@ -67,16 +71,17 @@ public class ReservationService {
         return true;
     }
 
+    /** Retourne la valeur de la propriété reservations. */
     public List<Reservation> getReservations() {
         return Collections.unmodifiableList(reservations);
     }
 
     private Reservation trouver(String idReservation) {
-        if (reservations.size() == 0) {
+        if (reservations.isEmpty()) {
             return null;
         }
         for (Reservation reservation : reservations) {
-            if (reservation.getId() == idReservation) {
+            if (reservation.getId().equals(idReservation)) {
                 return reservation;
             }
         }

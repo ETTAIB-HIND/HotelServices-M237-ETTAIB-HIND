@@ -11,6 +11,7 @@ public class Reservation {
     private final LocalDate depart;
     private StatutReservation statut;
 
+    /** Construit un objet Reservation. */
     public Reservation(String id, String idClient, String numeroChambre,
                        LocalDate arrivee, LocalDate depart) {
         this.id = id;
@@ -21,34 +22,42 @@ public class Reservation {
         this.statut = StatutReservation.CONFIRMEE;
     }
 
+    /** Retourne la valeur de la propriété id. */
     public String getId() {
         return id;
     }
 
+    /** Retourne la valeur de la propriété idClient. */
     public String getIdClient() {
         return idClient;
     }
 
+    /** Retourne la valeur de la propriété numeroChambre. */
     public String getNumeroChambre() {
         return numeroChambre;
     }
 
+    /** Retourne la valeur de la propriété arrivee. */
     public LocalDate getArrivee() {
         return arrivee;
     }
 
+    /** Retourne la valeur de la propriété depart. */
     public LocalDate getDepart() {
         return depart;
     }
 
+    /** Retourne la valeur de la propriété statut. */
     public StatutReservation getStatut() {
         return statut;
     }
 
+    /** Annule la réservation. */
     public void annuler() {
         this.statut = StatutReservation.ANNULEE;
     }
 
+    /** Indique si la réservation appartient au client. */
     public boolean appartientA(String idClient) {
         return this.idClient.equals(idClient);
     }
@@ -59,6 +68,7 @@ public class Reservation {
                 && demande.getArrivee().isBefore(depart);
     }
 
+    /** Indique si la réservation bloque la demande. */
     public boolean estEnConflit(Chambre chambre, Demande demande) {
         if (statut == StatutReservation.ANNULEE) {
             return false;
