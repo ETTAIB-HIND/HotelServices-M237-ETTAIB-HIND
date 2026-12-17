@@ -15,6 +15,7 @@ import ma.est.hotelservices.modele.Demande;
 import ma.est.hotelservices.modele.Reservation;
 import ma.est.hotelservices.modele.StatutReservation;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class ReservationServiceTest {
@@ -33,6 +34,7 @@ class ReservationServiceTest {
     // ---------------------------------------------------------------- reserver()
 
     @Test
+    @DisplayName("Reservation disponible doit etre confirmee et notifiee localement")
     void reservationDisponibleDoitEtreConfirmeeEtNotifieeLocalement() {
         Reservation reservation = service.reserver(chambre, demande(5, 10, 2), "C01");
 
@@ -49,6 +51,7 @@ class ReservationServiceTest {
     }
 
     @Test
+    @DisplayName("Reservation en conflit ne doit pas etre ajoutee")
     void reservationEnConflitNeDoitPasEtreAjoutee() {
         service.reserver(chambre, demande(5, 10, 2), "C01");
 
@@ -60,6 +63,7 @@ class ReservationServiceTest {
     }
 
     @Test
+    @DisplayName("Identifiant client vide doit etre refuse")
     void identifiantClientVideDoitEtreRefuse() {
         assertThrows(IllegalArgumentException.class,
                 () -> service.reserver(chambre, demande(5, 10, 2), " "));
@@ -67,6 +71,7 @@ class ReservationServiceTest {
     }
 
     @Test
+    @DisplayName("Identifiant client nul doit etre refuse")
     void identifiantClientNulDoitEtreRefuse() {
         assertThrows(IllegalArgumentException.class,
                 () -> service.reserver(chambre, demande(5, 10, 2), null));
@@ -77,6 +82,7 @@ class ReservationServiceTest {
     // --------------------------------------------------------------- consulter()
 
     @Test
+    @DisplayName("Proprietaire doit pouvoir consulter sa reservation")
     void proprietaireDoitPouvoirConsulterSaReservation() {
         Reservation reservation = service.reserver(chambre, demande(5, 10, 2), "C01");
 
@@ -86,6 +92,7 @@ class ReservationServiceTest {
     }
 
     @Test
+    @DisplayName("Autre client ne doit pas pouvoir consulter la reservation")
     void autreClientNeDoitPasPouvoirConsulterLaReservation() {
         Reservation reservation = service.reserver(chambre, demande(5, 10, 2), "C01");
 
@@ -95,6 +102,7 @@ class ReservationServiceTest {
     }
 
     @Test
+    @DisplayName("Reception doit pouvoir consulter la reservation d’un client")
     void receptionDoitPouvoirConsulterLaReservationDunClient() {
         Reservation reservation = service.reserver(chambre, demande(5, 10, 2), "C01");
 
@@ -104,11 +112,13 @@ class ReservationServiceTest {
     }
 
     @Test
+    @DisplayName("Consultation d’un identifiant inexistant sur liste vide doit retourner null")
     void consultationDunIdentifiantInexistantSurListeVideDoitRetournerNull() {
         assertNull(service.consulter("R99", "C01", false));
     }
 
     @Test
+    @DisplayName("Consultation d’un identifiant inexistant sur liste non vide doit retourner null")
     void consultationDunIdentifiantInexistantSurListeNonVideDoitRetournerNull() {
         service.reserver(chambre, demande(5, 10, 2), "C01");
 
@@ -118,6 +128,7 @@ class ReservationServiceTest {
     // ----------------------------------------------------------------- annuler()
 
     @Test
+    @DisplayName("Client ne doit pas annuler la reservation d’un autre client")
     void clientNeDoitPasAnnulerLaReservationDunAutreClient() {
         Reservation reservation = service.reserver(chambre, demande(5, 10, 2), "C01");
 
@@ -129,6 +140,7 @@ class ReservationServiceTest {
     }
 
     @Test
+    @DisplayName("Proprietaire doit pouvoir annuler sa reservation")
     void proprietaireDoitPouvoirAnnulerSaReservation() {
         Reservation reservation = service.reserver(chambre, demande(5, 10, 2), "C01");
 
@@ -141,6 +153,7 @@ class ReservationServiceTest {
     }
 
     @Test
+    @DisplayName("Reception doit pouvoir annuler la reservation d’un client")
     void receptionDoitPouvoirAnnulerLaReservationDunClient() {
         Reservation reservation = service.reserver(chambre, demande(5, 10, 2), "C01");
 
@@ -153,6 +166,7 @@ class ReservationServiceTest {
     }
 
     @Test
+    @DisplayName("Double annulation doit etre refusee sans nouvelle notification")
     void doubleAnnulationDoitEtreRefuseeSansNouvelleNotification() {
         Reservation reservation = service.reserver(chambre, demande(5, 10, 2), "C01");
         service.annuler(reservation.getId(), "C01", false);
@@ -165,6 +179,7 @@ class ReservationServiceTest {
     }
 
     @Test
+    @DisplayName("Annulation d’un identifiant inexistant doit retourner false")
     void annulationDunIdentifiantInexistantDoitRetournerFalse() {
         service.reserver(chambre, demande(5, 10, 2), "C01");
 
@@ -175,8 +190,25 @@ class ReservationServiceTest {
     }
 
     @Test
+    @DisplayName("Annulation sur liste vide doit retourner false")
     void annulationSurListeVideDoitRetournerFalse() {
         assertFalse(service.annuler("R99", "C01", false));
+    }
+
+    @Test
+    @DisplayName("Un identifiant reconstruit retrouve la reservation")
+    void identifiantReconstruitDoitRetrouverLaReservation() {
+        Reservation reservation = service.reserver(chambre, demande(5, 10, 2), "C01");
+
+        assertSame(reservation,
+                service.consulter(new String(reservation.getId()), "C01", false));
+    }
+
+    @Test
+    @DisplayName("Une chambre sans numero ou de capacite nulle est refusee")
+    void chambreInvalideDoitEtreRefusee() {
+        assertThrows(IllegalArgumentException.class, () -> new Chambre(null, 2));
+        assertThrows(IllegalArgumentException.class, () -> new Chambre("CH102", 0));
     }
 
     private Demande demande(int jourArrivee, int jourDepart, int personnes) {

@@ -2,6 +2,6 @@ target/
 .idea/
 *.iml
 *.jfr
-*.nvim.log
+nvim.log
 LISEZ-MOI.md
 .DS_Store
